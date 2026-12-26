@@ -1,6 +1,7 @@
 ---
 import TopBar from '../components/TopBar.astro';
 import BottomBar from '../components/BottomBar.astro';
+import Navidad from '../components/Navidad.astro';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -95,6 +96,7 @@ const personalInfo = {
   </head>
   <body>
     <TopBar />
+    <Navidad />
     <main transition:animate="fade">
       <slot />
     </main>

@@ -1,0 +1,89 @@
+---
+// Guirnalda y felicitación. Visible solo del 15 de diciembre al 3 de enero.
+---
+<div class="navidad" id="navidad" hidden transition:persist="navidad">
+  <svg class="navidad-luces" aria-hidden="true" height="32"></svg>
+  <p class="navidad-texto">$ echo "feliz navidad y próspero <span id="navidad-anio"></span>"</p>
+</div>
+
+<script is:inline>
+  (() => {
+    const caja = document.getElementById('navidad');
+    if (!caja) return;
+
+    // La web es estática: la fecha se comprueba en el navegador, no en el build
+    const hoy = new Date();
+    const mes = hoy.getMonth() + 1;
+    const dia = hoy.getDate();
+    const enFechas = (mes === 12 && dia >= 15) || (mes === 1 && dia <= 3);
+    const prueba = new URLSearchParams(location.search).has('navidad');
+    if (!enFechas && !prueba) return;
+
+    // De enero a noviembre, el año en curso; en diciembre, el siguiente
+    document.getElementById('navidad-anio').textContent =
+      String(hoy.getFullYear() + (mes === 12 ? 1 : 0));
+    caja.hidden = false;
+
+    const svg = caja.querySelector('.navidad-luces');
+    const CAIDA = 12;      // px que cuelga el cable en el centro
+    const SEPARACION = 30; // px entre bombillas
+    let anchoPrevio = 0;
+
+    function dibujar() {
+      const ancho = Math.round(caja.clientWidth);
+      if (!ancho || ancho === anchoPrevio) return;
+      anchoPrevio = ancho;
+      const total = Math.max(9, Math.round(ancho / SEPARACION));
+      let dibujo = `<path class="cable" d="M0 1 Q${ancho / 2} ${1 + 2 * CAIDA} ${ancho} 1"/>`;
+      for (let i = 0; i < total; i++) {
+        const x = (ancho / total) * (i + 0.5);
+        const t = x / ancho;
+        const y = 1 + 4 * CAIDA * t * (1 - t); // punto del cable en x
+        dibujo +=
+          `<g class="luz-${i % 3}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">` +
+          '<circle class="halo" cy="6" r="8"/>' +
+          '<rect class="casquillo" x="-1.5" y="-0.5" width="3" height="3"/>' +
+          '<ellipse cy="6.3" rx="2.9" ry="4.2"/></g>';
+      }
+      svg.setAttribute('viewBox', `0 0 ${ancho} 32`);
+      svg.innerHTML = dibujo;
+    }
+
+    dibujar();
+    window.addEventListener('resize', dibujar);
+  })();
+</script>
+
+<style is:global>
+  .navidad {
+    --luz-0: #eba91f;
+    --luz-1: #d64c3f;
+    --luz-2: #4a9c66;
+    --cable: #8f8b7d;
+    --navidad-texto: #8a5f00;
+    margin-top: -1px;
+  }
+  html.dark .navidad {
+    --luz-0: #f2c566;
+    --luz-1: #d9695d;
+    --luz-2: #79b588;
+    --cable: #4a4438;
+    --navidad-texto: #e6a53c;
+  }
+  .navidad-luces { display: block; width: 100%; height: 32px; overflow: hidden; }
+  .navidad-luces .cable { fill: none; stroke: var(--cable); stroke-width: 1.2; }
+  .navidad-luces .casquillo { fill: var(--cable); }
+  .navidad-luces .halo { opacity: .35; filter: blur(2.5px); }
+  .navidad-luces .luz-0 { fill: var(--luz-0); }
+  .navidad-luces .luz-1 { fill: var(--luz-1); }
+  .navidad-luces .luz-2 { fill: var(--luz-2); }
+  .navidad .navidad-texto {
+    margin: 0;
+    text-align: center;
+    font-size: .8rem;
+    line-height: 1.5;
+    letter-spacing: .3px;
+    color: var(--navidad-texto);
+  }
+  .navidad .navidad-texto span { font-size: inherit; }
+</style>
